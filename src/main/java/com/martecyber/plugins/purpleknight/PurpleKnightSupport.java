@@ -21,7 +21,7 @@ final class PurpleKnightSupport {
     static final String FALLBACK_DIRECTORY = "ad-directory";
     /** Affected objects listed inline in a detection's description — the rest stay in raw data. */
     private static final int MAX_LISTED_OBJECTS = 50;
-    private static final int MAX_RAW_OBJECTS = 500;
+    static final int MAX_RAW_OBJECTS = 500;
 
     private PurpleKnightSupport() {}
 
@@ -29,7 +29,7 @@ final class PurpleKnightSupport {
     record Indicator(String shortName, String name, String severity, String status, String category,
                      String score, String grade, String description, String likelihood,
                      String resultMessage, String remediation, Map<String, List<String>> frameworks,
-                     List<String> objects, int resultCount) {}
+                     List<String> objects, int resultCount, Object source) {}
 
     /** Only indicators of exposure/compromise are findings. "Pass", "Not relevant", "Not
      *  selected" and "Failed to run" are not — the last one is reported as a warning instead.
@@ -123,6 +123,8 @@ final class PurpleKnightSupport {
         raw.put("objects", ind.objects().size() > MAX_RAW_OBJECTS
             ? ind.objects().subList(0, MAX_RAW_OBJECTS) : ind.objects());
         raw.put("resultCount", ind.resultCount());
+        // The indicator as the export carried it, before any of the above was derived from it.
+        raw.put("source", ind.source());
         String rawJson;
         try { rawJson = MAPPER.writeValueAsString(raw); } catch (Exception e) { rawJson = "{}"; }
 

@@ -80,7 +80,8 @@ public class PurpleKnightHTMLParser implements ImportParser {
                 PurpleKnightSupport.htmlToMarkdown(text(ri, "LikelihoodOfCompromise")),
                 text(exec, "ResultMessage"),
                 PurpleKnightSupport.htmlToMarkdown(text(exec, "Remediation")),
-                frameworks, objects, node.path("TotalResultsCount").asInt(objects.size())), forest));
+                frameworks, objects, node.path("TotalResultsCount").asInt(objects.size()),
+                sourceOf(node)), forest));
         }
 
         if (notRun > 0) result.addWarning(notRun + " indicator(s) failed to run in PurpleKnight and were skipped.");
@@ -151,5 +152,14 @@ public class PurpleKnightHTMLParser implements ImportParser {
         if (v.isMissingNode() || v.isNull()) return null;
         String s = v.asText();
         return s.isBlank() ? null : s;
+    }
+
+    /** The indicator's whole JSON block, with its object list capped like the summary one. */
+    private static JsonNode sourceOf(JsonNode node) {
+        JsonNode copy = node.deepCopy();
+        if (copy.get("IndicatorReportObjects") instanceof com.fasterxml.jackson.databind.node.ArrayNode objects) {
+            while (objects.size() > PurpleKnightSupport.MAX_RAW_OBJECTS) objects.remove(objects.size() - 1);
+        }
+        return copy;
     }
 }

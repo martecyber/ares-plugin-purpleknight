@@ -74,7 +74,7 @@ public class PurpleKnightCSVParser implements ImportParser {
                 PurpleKnightSupport.htmlToMarkdown(get(cols, idx, "likelihood of compromise")),
                 get(cols, idx, "result message"),
                 PurpleKnightSupport.htmlToMarkdown(get(cols, idx, "remediation")),
-                frameworks, List.of(), count), forest));
+                frameworks, List.of(), count, allColumns(rows.get(0), cols)), forest));
         }
 
         if (notRun > 0) result.addWarning(notRun + " indicator(s) failed to run in PurpleKnight and were skipped.");
@@ -84,6 +84,12 @@ public class PurpleKnightCSVParser implements ImportParser {
             PurpleKnightSupport.addDirectory(result, forest);
         }
         return result;
+    }
+
+    private static Map<String, String> allColumns(String[] header, String[] cols) {
+        Map<String, String> row = new LinkedHashMap<>();
+        for (int i = 0; i < cols.length; i++) row.put(i < header.length ? header[i].trim() : "column" + (i + 1), cols[i]);
+        return row;
     }
 
     /** Column header minus its trailing "_N" index: "MITRE ATT&amp;CK_2" -> "MITRE ATT&amp;CK". */
